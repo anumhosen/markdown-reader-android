@@ -13,7 +13,7 @@ echo Installing APK onto connected device...
 
 echo.
 echo Launching Markdown Reader on device...
-%ADB% shell am start -n com.example.markdownreader/.MainActivity
+%ADB% shell am start -n com.anumhosen.markdownreader/.MainActivity
 
 echo.
 echo Markdown Reader is now running on your device!

@@ -1,5 +1,6 @@
-package com.example.markdownreader.ui
+package com.anumhosen.markdownreader.ui
 
+import android.content.pm.ActivityInfo
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -15,9 +16,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -35,36 +35,40 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.markdownreader.model.FileNode
-import com.example.markdownreader.service.DocumentTreeParser
-import com.example.markdownreader.ui.components.HomeScreenWelcome
-import com.example.markdownreader.ui.components.LeftDrawerExplorer
-import com.example.markdownreader.ui.components.MarkdownViewer
-import com.example.markdownreader.ui.components.RightDrawerSettings
-import com.example.markdownreader.ui.theme.MarkdownReaderTheme
+import com.anumhosen.markdownreader.model.FileNode
+import com.anumhosen.markdownreader.service.DocumentTreeParser
+import com.anumhosen.markdownreader.service.RecentItem
+import com.anumhosen.markdownreader.service.RecentStorageManager
+import com.anumhosen.markdownreader.ui.components.HomeScreenWelcome
+import com.anumhosen.markdownreader.ui.components.LeftDrawerExplorer
+import com.anumhosen.markdownreader.ui.components.MarkdownViewer
+import com.anumhosen.markdownreader.ui.components.RightDrawerSettings
+import com.anumhosen.markdownreader.ui.theme.MarkdownReaderTheme
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(
-    onToggleFullscreen: (Boolean) -> Unit
+    onToggleFullscreen: (Boolean) -> Unit,
+    onSetOrientation: (Int) -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -74,6 +78,7 @@ fun MainScreen(
     var isDarkTheme by remember { mutableStateOf(systemDark) }
     var fontSizeSp by remember { mutableFloatStateOf(16f) }
     var isFullscreen by remember { mutableStateOf(true) }
+    var requestedOrientation by remember { mutableIntStateOf(ActivityInfo.SCREEN_ORIENTATION_SENSOR) }
 
     var leftDrawerOpen by remember { mutableStateOf(false) }
     var rightDrawerOpen by remember { mutableStateOf(false) }
@@ -83,6 +88,15 @@ fun MainScreen(
     var markdownContent by remember { mutableStateOf<String?>(null) }
     var isLoading by remember { mutableStateOf(false) }
 
+    var recentItems by remember { mutableStateOf(RecentStorageManager.getRecentItems(context)) }
+
+    val refreshRecents = {
+        recentItems = RecentStorageManager.getRecentItems(context)
+    }
+
+    // Scroll Behavior: Hide TopAppBar on scroll for maximum viewing area
+    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+
     // SAF Activity Result Launchers
     val folderPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocumentTree()
@@ -90,7 +104,12 @@ fun MainScreen(
         if (uri != null) {
             isLoading = true
             scope.launch {
-                rootFileNode = DocumentTreeParser.parseTree(context, uri)
+                val parsed = DocumentTreeParser.parseTree(context, uri)
+                rootFileNode = parsed
+                if (parsed != null) {
+                    RecentStorageManager.addRecentItem(context, parsed.name, uri, isDirectory = true)
+                    refreshRecents()
+                }
                 isLoading = false
                 leftDrawerOpen = true
             }
@@ -106,6 +125,8 @@ fun MainScreen(
                 val name = uri.lastPathSegment ?: "Document.md"
                 selectedFileNode = FileNode(name = name, uri = uri, isDirectory = false)
                 markdownContent = DocumentTreeParser.readTextFromUri(context, uri)
+                RecentStorageManager.addRecentItem(context, name, uri, isDirectory = false)
+                refreshRecents()
                 isLoading = false
             }
         }
@@ -119,13 +140,38 @@ fun MainScreen(
             isLoading = true
             scope.launch {
                 markdownContent = DocumentTreeParser.readTextFromUri(context, node.uri)
+                RecentStorageManager.addRecentItem(context, node.name, node.uri, isDirectory = false)
+                refreshRecents()
                 isLoading = false
             }
         }
     }
 
+    // Function to handle clicking a Recent Item
+    val handleRecentItemClick: (RecentItem) -> Unit = { item ->
+        val uri = item.toUri()
+        isLoading = true
+        scope.launch {
+            if (item.isDirectory) {
+                val parsed = DocumentTreeParser.parseTree(context, uri)
+                rootFileNode = parsed
+                if (parsed != null) {
+                    leftDrawerOpen = true
+                }
+            } else {
+                selectedFileNode = FileNode(name = item.name, uri = uri, isDirectory = false)
+                markdownContent = DocumentTreeParser.readTextFromUri(context, uri)
+            }
+            RecentStorageManager.addRecentItem(context, item.name, uri, item.isDirectory)
+            refreshRecents()
+            isLoading = false
+        }
+    }
+
     MarkdownReaderTheme(darkTheme = isDarkTheme) {
         Scaffold(
+            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
             topBar = {
                 TopAppBar(
                     title = {
@@ -171,6 +217,7 @@ fun MainScreen(
                             )
                         }
                     },
+                    scrollBehavior = scrollBehavior,
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = MaterialTheme.colorScheme.surface
                     )
@@ -216,7 +263,9 @@ fun MainScreen(
                                 filePickerLauncher.launch(
                                     arrayOf("text/*", "application/octet-stream", "*/*")
                                 )
-                            }
+                            },
+                            recentItems = recentItems,
+                            onRecentItemClick = handleRecentItemClick
                         )
                     }
                 }
@@ -268,6 +317,11 @@ fun MainScreen(
                         onFullscreenChange = {
                             isFullscreen = it
                             onToggleFullscreen(it)
+                        },
+                        requestedOrientation = requestedOrientation,
+                        onOrientationChange = { mode ->
+                            requestedOrientation = mode
+                            onSetOrientation(mode)
                         }
                     )
                 }

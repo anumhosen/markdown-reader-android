@@ -7,14 +7,15 @@ A modern, high-performance **Native Android Markdown & KaTeX LaTeX Reader** buil
 ## ✨ Features
 
 - **🚀 Native Rendering (Zero WebViews):** Powered by Markwon (`io.noties.markwon`) and `JLatexMath` for fast rendering, instant scrolling, and extremely low memory footprint.
-- **📐 Inline & Block KaTeX LaTeX:** Full support for mathematical formulas (e.g., `$$ E = mc^2 $$` or `\( \frac{a}{b} \)`).
+- **📐 Inline & Block KaTeX LaTeX:** Full support for mathematical formulas, vector calculus, and Maxwell's equations (e.g. `$$ E = mc^2 $$`, `$ \phi $`, `\( \nabla \cdot \mathbf{E} = \frac{\rho}{\varepsilon_0} \)`).
 - **📂 Storage Access Framework (SAF):** Recursively open entire folder trees like VS Code or single Markdown documents securely via Android `DocumentFile`.
-- **📱 Immersive Fullscreen Mode:** Automatic status and navigation bar hiding with transient swipe-to-show gestures (`WindowInsetsControllerCompat`).
+- **📱 Immersive Fullscreen Mode:** Automatic status and navigation bar hiding with transient swipe-to-show gestures (`WindowInsetsControllerCompat` & `FLAG_FULLSCREEN`).
 - **🗂️ Collapsible File Explorer:** Left-side panel drawer with nested folder tree navigation, search/expand states, and visual file type indicators.
 - **⚙️ Viewer Customization Panel:** Right-side panel drawer with:
   - Dark Mode / Light Mode toggle (Dark Slate vs. Snow White).
   - Font scaling slider (12sp to 32sp).
   - Immersive mode toggle.
+  - Manual screen orientation override (Auto / Portrait / Landscape).
 - **🔄 Responsive Orientation:** Smooth layout adaptation across Portrait and Landscape orientations.
 
 ---
@@ -29,6 +30,9 @@ A modern, high-performance **Native Android Markdown & KaTeX LaTeX Reader** buil
   - `io.noties.markwon:core:4.6.2`
   - `io.noties.markwon:ext-latex:4.6.2`
   - `io.noties.markwon:inline-parser:4.6.2`
+  - `io.noties.markwon:ext-tables:4.6.2`
+  - `io.noties.markwon:ext-strikethrough:4.6.2`
+  - `io.noties.markwon:ext-tasklist:4.6.2`
 - **File System Access:** `androidx.documentfile:documentfile:1.0.1` (SAF)
 
 ---
@@ -37,16 +41,21 @@ A modern, high-performance **Native Android Markdown & KaTeX LaTeX Reader** buil
 
 ```
 Markdown Reader/
+├── .github/
+│   └── workflows/
+│       └── release.yml              # GitHub Action for automatic APK build & release
 ├── app/
 │   ├── src/main/
 │   │   ├── java/com/example/markdownreader/
 │   │   │   ├── model/
 │   │   │   │   └── FileNode.kt             # Data model for folder tree nodes
 │   │   │   ├── service/
-│   │   │   │   └── DocumentTreeParser.kt    # Async SAF tree crawler & content reader
+│   │   │   │   ├── DocumentTreeParser.kt    # Async SAF tree crawler & content reader
+│   │   │   │   ├── MarkdownMathPreprocessor.kt # KaTeX math delimiter normalizer
+│   │   │   │   └── RecentStorageManager.kt # Persists recent items with SAF permissions
 │   │   │   ├── ui/
 │   │   │   │   ├── components/
-│   │   │   │   │   ├── HomeScreenWelcome.kt  # Empty state welcome screen
+│   │   │   │   │   ├── HomeScreenWelcome.kt  # Empty state welcome screen with Recents
 │   │   │   │   │   ├── LeftDrawerExplorer.kt # Folder tree explorer drawer
 │   │   │   │   │   ├── RightDrawerSettings.kt# Settings side panel
 │   │   │   │   │   └── MarkdownViewer.kt    # Native Markwon + JLatexMath view container
@@ -59,6 +68,9 @@ Markdown Reader/
 │   └── build.gradle.kts                     # App module dependencies & SDK config
 ├── build.gradle.kts                         # Root build config
 ├── settings.gradle.kts                      # Gradle settings & repositories
+├── build.sh / build.bat                     # Build scripts for debug APK
+├── compile.sh / compile.bat                 # Source compilation scripts
+├── run.sh / run.bat                         # Build, install & launch scripts
 └── README.md
 ```
 
@@ -75,23 +87,25 @@ Markdown Reader/
 ### Building & Running
 
 1. Clone or download the repository.
-2. Open the project folder in **Android Studio**.
-3. Allow Gradle sync to download dependencies (`Markwon`, `Compose Material3`, `DocumentFile`).
-4. Connect an Android device or launch an emulator (API 26+).
-5. Click **Run** (`Shift + F10`) to launch the application.
+2. Open the project folder in **Android Studio** or terminal.
+3. Run `./build.sh` (or `build.bat` on Windows) to generate the APK.
+4. Run `./run.sh` (or `run.bat` on Windows) to build, install, and launch the application on a connected Android device.
 
 ---
 
-## 📖 Usage Guide
+## 🤖 Continuous Integration & Releases
 
-1. **Opening Files / Folders:**
-   - Tap **Open Directory Tree** on the home screen to grant access to a folder containing Markdown files.
-   - Tap **Open Single Markdown File** to read an individual document directly.
-2. **Navigating Files:**
-   - Tap the top-left **Menu** button to slide out the **File Explorer** drawer.
-   - Tap any folder to expand/collapse subdirectories. Tap a `.md` file to open it immediately.
-3. **Adjusting Settings:**
-   - Tap the top-right **Settings** gear to adjust font size (12sp–32sp), toggle Dark Mode, or toggle Immersive Fullscreen.
+This project includes a **GitHub Actions** workflow ([`.github/workflows/release.yml`](file:///.github/workflows/release.yml)) that automatically:
+- Builds the debug APK (`app-debug.apk`) on every push to `main`.
+- Automatically publishes a new **GitHub Release** with the compiled `.apk` attached whenever a release tag (e.g. `v1.0.0`) is pushed to GitHub.
+
+---
+
+## 👤 Author & Publisher
+
+- **Name:** Anum Hosen
+- **Email:** [anumhosen@gmail.com](mailto:anumhosen@gmail.com)
+- **GitHub:** [@anumhosen](https://github.com/anumhosen)
 
 ---
 

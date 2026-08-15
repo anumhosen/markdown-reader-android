@@ -1,5 +1,7 @@
-package com.example.markdownreader.ui.components
+package com.anumhosen.markdownreader.ui.components
 
+import android.content.pm.ActivityInfo
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,10 +13,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.FormatSize
+import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.ScreenRotation
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.StayCurrentLandscape
+import androidx.compose.material.icons.filled.StayCurrentPortrait
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -37,11 +44,13 @@ fun RightDrawerSettings(
     onFontSizeChange: (Float) -> Unit,
     isFullscreen: Boolean,
     onFullscreenChange: (Boolean) -> Unit,
+    requestedOrientation: Int,
+    onOrientationChange: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Surface(
         modifier = modifier
-            .width(280.dp)
+            .width(290.dp)
             .fillMaxHeight(),
         color = MaterialTheme.colorScheme.surface,
         tonalElevation = 4.dp
@@ -105,9 +114,9 @@ fun RightDrawerSettings(
                 )
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(16.dp))
             HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             // Font Scaling Slider
             Row(
@@ -131,12 +140,89 @@ fun RightDrawerSettings(
                 onValueChange = onFontSizeChange,
                 valueRange = 12f..32f,
                 steps = 19,
-                modifier = Modifier.padding(top = 8.dp)
+                modifier = Modifier.padding(top = 4.dp)
             )
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(16.dp))
             HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Manual Orientation Switching
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.Default.ScreenRotation,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                Column {
+                    Text(
+                        text = "Screen Orientation",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        text = "Manual orientation override",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                FilterChip(
+                    selected = requestedOrientation == ActivityInfo.SCREEN_ORIENTATION_SENSOR,
+                    onClick = { onOrientationChange(ActivityInfo.SCREEN_ORIENTATION_SENSOR) },
+                    label = { Text("Auto", fontSize = 11.sp) },
+                    leadingIcon = {
+                        Icon(
+                            Icons.Default.ScreenRotation,
+                            contentDescription = null,
+                            modifier = Modifier.size(14.dp)
+                        )
+                    },
+                    modifier = Modifier.weight(1f)
+                )
+
+                FilterChip(
+                    selected = requestedOrientation == ActivityInfo.SCREEN_ORIENTATION_PORTRAIT,
+                    onClick = { onOrientationChange(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT) },
+                    label = { Text("Port", fontSize = 11.sp) },
+                    leadingIcon = {
+                        Icon(
+                            Icons.Default.StayCurrentPortrait,
+                            contentDescription = null,
+                            modifier = Modifier.size(14.dp)
+                        )
+                    },
+                    modifier = Modifier.weight(1f)
+                )
+
+                FilterChip(
+                    selected = requestedOrientation == ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE,
+                    onClick = { onOrientationChange(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE) },
+                    label = { Text("Land", fontSize = 11.sp) },
+                    leadingIcon = {
+                        Icon(
+                            Icons.Default.StayCurrentLandscape,
+                            contentDescription = null,
+                            modifier = Modifier.size(14.dp)
+                        )
+                    },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+            HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+            Spacer(modifier = Modifier.height(16.dp))
 
             // Fullscreen Mode Toggle
             Row(
@@ -156,7 +242,7 @@ fun RightDrawerSettings(
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
-                        text = if (isFullscreen) "System bars hidden" else "System bars visible",
+                        text = if (isFullscreen) "Bars hidden" else "Bars visible",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

@@ -1,4 +1,4 @@
-package com.example.markdownreader.model
+package com.anumhosen.markdownreader.model
 
 import android.net.Uri
 

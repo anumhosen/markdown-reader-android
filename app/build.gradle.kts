@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example.markdownreader"
+    namespace = "com.anumhosen.markdownreader"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.example.markdownreader"
+        applicationId = "com.anumhosen.markdownreader"
         minSdk = 26
         targetSdk = 34
         versionCode = 1
@@ -69,11 +69,14 @@ dependencies {
     // Storage Access Framework (SAF)
     implementation("androidx.documentfile:documentfile:1.0.1")
 
-    // Markwon Core & LaTeX Extensions (JLatexMath)
+    // Markwon Core, LaTeX Extensions, Tables, TaskLists & Strikethrough
     val markwonVersion = "4.6.2"
     implementation("io.noties.markwon:core:$markwonVersion")
     implementation("io.noties.markwon:ext-latex:$markwonVersion")
     implementation("io.noties.markwon:inline-parser:$markwonVersion")
+    implementation("io.noties.markwon:ext-tables:$markwonVersion")
+    implementation("io.noties.markwon:ext-strikethrough:$markwonVersion")
+    implementation("io.noties.markwon:ext-tasklist:$markwonVersion")
 
     // Debugging & Testing
     debugImplementation("androidx.compose.ui:ui-tooling")

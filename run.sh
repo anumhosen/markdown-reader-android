@@ -29,7 +29,7 @@ echo "📱 Installing APK onto connected device..."
 
 echo ""
 echo "🚀 Launching Markdown Reader on device..."
-"$ADB_BIN" shell am start -n "com.example.markdownreader/.MainActivity"
+"$ADB_BIN" shell am start -n "com.anumhosen.markdownreader/.MainActivity"
 
 echo ""
 echo "✅ Markdown Reader is now running on your device!"

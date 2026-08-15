@@ -1,4 +1,4 @@
-package com.example.markdownreader.ui.components
+package com.anumhosen.markdownreader.ui.components
 
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
@@ -43,7 +43,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.markdownreader.model.FileNode
+import com.anumhosen.markdownreader.model.FileNode
 
 @Composable
 fun LeftDrawerExplorer(

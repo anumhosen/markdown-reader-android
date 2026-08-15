@@ -1,4 +1,4 @@
-package com.example.markdownreader.ui.theme
+package com.anumhosen.markdownreader.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
